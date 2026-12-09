@@ -173,10 +173,10 @@ def figures(out, y, pt):
     x = np.arange(14)
     fig, ax = plt.subplots(figsize=(6.8, 2.6))
     wd = 0.2
-    ax.bar(x - 1.5 * wd, pt, wd, label="Test prevalence", color="#222222")
-    ax.bar(x - 0.5 * wd, c["mean_prob"]["raw"], wd, label="Raw", color="#c9a227")
-    ax.bar(x + 0.5 * wd, c["mean_prob"]["logit_adjusted"], wd, label="Logit-adjusted (no fitting)", color="#7aa6d6")
-    ax.bar(x + 1.5 * wd, c["mean_prob"]["platt_val"], wd, label="Platt (validation)", color="#2e6b3f")
+    ax.bar(x - 1.5 * wd, pt, wd, label="Test prevalence", color="#1F4E9C")
+    ax.bar(x - 0.5 * wd, c["mean_prob"]["raw"], wd, label="Raw", color="#C8102E")
+    ax.bar(x + 0.5 * wd, c["mean_prob"]["logit_adjusted"], wd, label="Logit-adjusted (no fitting)", color="#E3A800")
+    ax.bar(x + 1.5 * wd, c["mean_prob"]["platt_val"], wd, label="Platt (validation)", color="#5FA65A")
     ax.set_xticks(x)
     ax.set_xticklabels(names, rotation=40, ha="right")
     ax.set_ylabel("Mean probability")
@@ -187,7 +187,7 @@ def figures(out, y, pt):
 
     cells = out["subgroup_cells"]
     fig, ax = plt.subplots(figsize=(3.3, 2.5))
-    ax.scatter([d["n_pos"] for d in cells], [d["seed_range"] for d in cells], s=10, color="#1f4e79", alpha=0.8)
+    ax.scatter([d["n_pos"] for d in cells], [d["seed_range"] for d in cells], s=10, color="#1F4E9C", alpha=0.8)
     for d in cells:
         if d["seed_range"] > 0.2:
             ax.annotate(f'{d["label"].replace("_", " ")}, {d["group"]}', (d["n_pos"], d["seed_range"]),

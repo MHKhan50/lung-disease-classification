@@ -21,7 +21,7 @@
 \small Independent researcher, Glasgow, United Kingdom\\
 \small \href{mailto:muzammal@masmatixinnovations.co.uk}{muzammal@masmatixinnovations.co.uk}\\
 \small ORCID: \href{https://orcid.org/0009-0001-2570-5686}{0009-0001-2570-5686}}
-\date{\small October 2026}
+\date{\small December 2026}
 
 \begin{document}
 \maketitle
@@ -94,7 +94,14 @@ Average of three DenseNet121 seeds & \textbf{0.814} & 0.808--0.819 \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:auroc} shows the main results. The three DenseNet121 runs differ by at most 0.002 in mean AUROC (standard deviation 0.0010); the largest per-label difference between seeds is 0.019 (hernia). Averaging their predicted probabilities raises mean AUROC to 0.814, 0.011{} above seed 2 (paired patient bootstrap 95\% interval 0.009 to 0.013). EfficientNet-B0 trained in about half the time but scored 0.013{} below DenseNet121 seed 2 (paired interval 0.009 to 0.017). The easiest labels were emphysema, hernia and cardiomegaly (AUROC 0.87 to 0.92); the hardest were infiltration, pneumonia and consolidation (0.69 to 0.74), which share a similar radiographic appearance and may also have the least reliable report-derived labels~\cite{oakdenrayner2020exploring}.
+Table~\ref{tab:auroc} shows the main results. The three DenseNet121 runs differ by at most 0.002 in mean AUROC (standard deviation 0.0010); the largest per-label difference between seeds is 0.019 (hernia). Averaging their predicted probabilities raises mean AUROC to 0.814, 0.011{} above seed 2 (paired patient bootstrap 95\% interval 0.009 to 0.013). EfficientNet-B0 trained in about half the time but scored 0.013{} below DenseNet121 seed 2 (paired interval 0.009 to 0.017). The easiest labels were emphysema, hernia and cardiomegaly (AUROC 0.87 to 0.92); the hardest were infiltration, pneumonia and consolidation (0.69 to 0.74), which share a similar radiographic appearance and may also have the least reliable report-derived labels~\cite{oakdenrayner2020exploring}. Figure~\ref{fig:perlabel} shows every label: the seeds agree closely on each one, and EfficientNet-B0 falls behind most on mass, emphysema and nodule (0.020 to 0.028 below the DenseNet121 mean).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{per_label_auroc.pdf}
+\caption{Test AUROC for each label and model, labels ordered by their mean over the four runs.}
+\label{fig:perlabel}
+\end{figure}
 
 \subsection{Class weights inflate probabilities by a predictable amount}
 \label{sec:calibration}
@@ -135,7 +142,14 @@ The official ChestX-ray14 test split is not a random sample of patients: 62\% of
 
 \subsection{Referral of uncertain images}
 
-A common safety idea is to let the model keep its most confident images and refer the rest. Ranking images by mean binary entropy and keeping the 50\% with the lowest entropy raises DenseNet121 seed 2 from 0.803 to 0.822 mean AUROC with raw probabilities, but only to 0.807 with calibrated probabilities; for EfficientNet-B0 the calibrated gain is close to zero. Calibrated entropy reflects how common a finding is more than how hard an image is, so it is a weak referral signal on its own.
+A common safety idea is to let the model keep its most confident images and refer the rest. Ranking images by mean binary entropy and keeping the 50\% with the lowest entropy raises DenseNet121 seed 2 from 0.803 to 0.822 mean AUROC with raw probabilities, but only to 0.807 with calibrated probabilities; for EfficientNet-B0 the calibrated gain is close to zero. Calibrated entropy reflects how common a finding is more than how hard an image is, so it is a weak referral signal on its own. Figure~\ref{fig:referral} shows the full curves.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{referral.pdf}
+\caption{Mean AUROC on the images the model keeps when the most uncertain images (highest mean binary entropy) are referred, using raw (solid) or Platt-calibrated (dashed) probabilities.}
+\label{fig:referral}
+\end{figure}
 
 \subsection{A misleading subgroup result}
 \label{sec:subgroups}
@@ -177,6 +191,9 @@ All images come from one hospital, labels were mined from report text and are kn
 \section{Conclusion}
 
 For a class-weighted multi-label chest X-ray classifier, mean AUROC was stable across seeds, but the probabilities were badly miscalibrated by an amount that the class weights predict. Subtracting the log weights is a free first fix; fitting on held-out patients is better; and neither holds when label prevalence shifts. Subgroup claims need positive counts next to them. We recommend reporting calibration alongside AUROC, stating whether class weights were used and how they were corrected, and publishing subgroup tables with their counts.
+
+\section*{Acknowledgements}
+This work extends the author's MSc dissertation on chest X-ray classification at Glasgow Caledonian University. I thank Dr Sajid Nazir, who supervised that dissertation.
 
 \section*{Code and data availability}
 Code, training notebooks, saved predictions, analysis scripts and tests: \url{https://github.com/MHKhan50/lung-disease-classification} (archived at \href{https://doi.org/10.5281/zenodo.23065563}{doi:10.5281/zenodo.23065563}). Browser demo: \url{https://huggingface.co/spaces/MHkhan50/chest-xray-14-findings}. ChestX-ray14 is provided by the NIH Clinical Center.
