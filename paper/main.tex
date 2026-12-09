@@ -193,10 +193,10 @@ All images come from one hospital, labels were mined from report text and are kn
 For a class-weighted multi-label chest X-ray classifier, mean AUROC was stable across seeds, but the probabilities were badly miscalibrated by an amount that the class weights predict. Subtracting the log weights is a free first fix; fitting on held-out patients is better; and neither holds when label prevalence shifts. Subgroup claims need positive counts next to them. We recommend reporting calibration alongside AUROC, stating whether class weights were used and how they were corrected, and publishing subgroup tables with their counts.
 
 \section*{Acknowledgements}
-This work extends the author's MSc dissertation on chest X-ray classification at Glasgow Caledonian University. I thank Dr Sajid Nazir, who supervised that dissertation.
+This work extends the author's MSc dissertation on chest X-ray classification at Glasgow Caledonian University. The author thanks Dr Sajid Nazir, who supervised that dissertation.
 
 \section*{Code and data availability}
-Code, training notebooks, saved predictions, analysis scripts and tests: \url{https://github.com/MHKhan50/lung-disease-classification} (archived at \href{https://doi.org/10.5281/zenodo.23065563}{doi:10.5281/zenodo.23065563}). Browser demo: \url{https://huggingface.co/spaces/MHkhan50/chest-xray-14-findings}. ChestX-ray14 is provided by the NIH Clinical Center.
+Code, training notebooks, saved predictions, analysis scripts and tests: \url{https://github.com/MHKhan50/lung-disease-classification} (archived at \href{https://doi.org/10.5281/zenodo.23065563}{doi:10.5281/zenodo.23065563}). Training notebook on Kaggle (T4 GPU): \url{https://www.kaggle.com/code/muzammalhussain11/chestx-ray14-v2-1-seeds-calibration-subgroups}. Browser demo: \url{https://huggingface.co/spaces/MHkhan50/chest-xray-14-findings}. ChestX-ray14 is provided by the NIH Clinical Center.
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
