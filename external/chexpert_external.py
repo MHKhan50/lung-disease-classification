@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import sys
 import json
 import os
 from pathlib import Path
@@ -38,11 +39,28 @@ def preprocess(path: str) -> np.ndarray:
     return ((np.stack([g] * 3) - MEAN[:, None, None]) / STD[:, None, None])[None].astype(np.float32)
 
 
-def load_cohort(root: str, per_patient: int = 1, seed: int = 0, max_patients: int | None = None) -> pd.DataFrame:
-    """Frontal images: one per patient from train, all from valid. Labels: 1, 0, NaN (uncertain)."""
+def find_file(name: str, root: str = "/kaggle/input", max_depth: int = 6) -> str | None:
+    """Find a file by name without listing image folders (CheXpert has ~200,000 images; a recursive glob over
+    them on Kaggle's mounted input takes hours). Skips patientNNNNN folders and folders with >500 subfolders."""
+    import re
+    base = root.rstrip("/").count("/")
+    for dirpath, dirnames, filenames in os.walk(root):
+        if name in filenames:
+            return os.path.join(dirpath, name)
+        if dirpath.count("/") - base >= max_depth or len(dirnames) > 500:
+            dirnames[:] = []
+        else:
+            dirnames[:] = sorted(d for d in dirnames if not re.fullmatch(r"patient\d+", d))
+    return None
+
+
+def load_cohort(csv_dir: str, per_patient: int = 1, seed: int = 0, max_patients: int | None = None) -> pd.DataFrame:
+    """Frontal images: one per patient from train, all from valid. Labels: 1, 0, NaN (uncertain).
+    csv_dir holds train.csv and valid.csv; image paths in the CSVs start with 'CheXpert-v1.0-small/', which is
+    dropped so the files are found whether or not the dataset keeps that folder level."""
     frames = []
     for split in ("train", "valid"):
-        df = pd.read_csv(os.path.join(root, "CheXpert-v1.0-small", f"{split}.csv"))
+        df = pd.read_csv(os.path.join(csv_dir, f"{split}.csv"))
         df = df[df["Frontal/Lateral"] == "Frontal"].copy()
         df["patient"] = df.Path.str.extract(r"(patient\d+)")[0]
         df["split"] = split
@@ -58,7 +76,7 @@ def load_cohort(root: str, per_patient: int = 1, seed: int = 0, max_patients: in
         df[f"y_{nih}"] = np.where(y == 1, 1.0, np.where(y == -1, np.nan, 0.0))   # blank = not mentioned = 0
     df["age_band"] = pd.cut(df.Age, [0, 39, 59, 120], labels=["<40", "40-59", "60+"])
     df["view"] = df["AP/PA"].fillna("unknown")
-    df["file"] = df.Path.map(lambda p: os.path.join(root, p))
+    df["file"] = df.Path.map(lambda p: os.path.join(csv_dir, p.split("/", 1)[1] if p.startswith("CheXpert") else p))
     return df
 
 
@@ -171,8 +189,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     import onnxruntime as ort
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    onnx_path = glob.glob("/kaggle/input/**/chest_xray_densenet121.onnx", recursive=True)[0]
-    platt_path = glob.glob("/kaggle/input/**/platt_params.json", recursive=True)
+    onnx_path = find_file("chest_xray_densenet121.onnx")
+    if not onnx_path:
+        sys.exit("chest_xray_densenet121.onnx not found under /kaggle/input: add the ChestX-ray14 model as input")
+    found = find_file("platt_params.json")
+    platt_path = [found] if found else []
     if not platt_path:
         import urllib.request
         platt_path = [urllib.request.urlretrieve(
@@ -180,9 +201,13 @@ def main(argv=None):
             "platt_params.json")[0]]
     params = json.load(open(platt_path[0]))["labels"]
     labels14 = [c["label"] for c in params]
-    csv = glob.glob("/kaggle/input/**/CheXpert-v1.0-small/train.csv", recursive=True)[0]
-    root = os.path.dirname(os.path.dirname(csv))
-    df = load_cohort(root, seed=a.seed, max_patients=a.max_patients)
+    csv = find_file("train.csv")
+    if not csv or not os.path.exists(os.path.join(os.path.dirname(csv), "valid.csv")):
+        sys.exit(f"CheXpert train.csv/valid.csv not found under /kaggle/input (found: {csv})")
+    df = load_cohort(os.path.dirname(csv), seed=a.seed, max_patients=a.max_patients)
+    missing = [f for f in df.file.head(20) if not os.path.exists(f)]
+    if missing:
+        sys.exit(f"image files not found, e.g. {missing[0]}")
     print(f"{len(df)} images ({(df.split == 'train').sum()} train patients, {(df.split == 'valid').sum()} valid)", flush=True)
     opts = ort.SessionOptions(); opts.intra_op_num_threads = os.cpu_count()
     sess = ort.InferenceSession(onnx_path, opts, providers=["CPUExecutionProvider"])
