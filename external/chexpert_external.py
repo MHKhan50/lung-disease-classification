@@ -39,18 +39,43 @@ def preprocess(path: str) -> np.ndarray:
     return ((np.stack([g] * 3) - MEAN[:, None, None]) / STD[:, None, None])[None].astype(np.float32)
 
 
-def find_file(name: str, root: str = "/kaggle/input", max_depth: int = 9) -> str | None:
-    """Find a file by name without listing image folders (CheXpert has ~200,000 images; a recursive glob over
-    them on Kaggle's mounted input takes hours). Skips patientNNNNN folders and folders with >500 subfolders."""
-    import re
-    base = root.rstrip("/").count("/")
-    for dirpath, dirnames, filenames in os.walk(root, followlinks=True):   # Kaggle mounts inputs via symlinks
-        if name in filenames:
-            return os.path.join(dirpath, name)
-        if dirpath.count("/") - base >= max_depth or len(dirnames) > 500:
-            dirnames[:] = []
+def _is_chexpert(top: str) -> bool:
+    return bool(glob.glob(f"{top}/train.csv") or glob.glob(f"{top}/*/train.csv"))
+
+
+def input_roots(root: str = "/kaggle/input", max_depth: int = 5) -> list[str]:
+    """Folders that hold an input's content: walk down through folders that contain only a few subfolders
+    (e.g. /kaggle/input/datasets/<owner>/<name>) and stop at the first folder with files or many entries."""
+    out, todo = [], [(root, 0)]
+    while todo:
+        d, depth = todo.pop()
+        entries = sorted(glob.glob(f"{d}/*"))
+        if d != root and (depth >= max_depth or len(entries) > 50 or any(os.path.isfile(e) for e in entries)):
+            out.append(d)
         else:
-            dirnames[:] = sorted(d for d in dirnames if not re.fullmatch(r"patient\d+", d))
+            todo += [(e, depth + 1) for e in entries if os.path.isdir(e)]
+    return sorted(out)
+
+
+def show_inputs(root: str = "/kaggle/input") -> None:
+    """Print what is mounted (CheXpert's image folders are not listed)."""
+    for top in input_roots(root):
+        print("input:", top, "(CheXpert)" if _is_chexpert(top) else "", flush=True)
+        if not _is_chexpert(top):
+            for f in sorted(glob.glob(f"{top}/**/*", recursive=True))[:40]:
+                print("   ", f, flush=True)
+
+
+def find_file(name: str, root: str = "/kaggle/input") -> str | None:
+    """Find a file by name. CheXpert (~200,000 images) is only searched two levels deep for its CSVs; every other
+    input is searched fully. A recursive search over CheXpert's images on Kaggle's mounted input takes hours."""
+    for top in input_roots(root):
+        if _is_chexpert(top):
+            hits = glob.glob(f"{top}/{name}") + glob.glob(f"{top}/*/{name}")
+        else:
+            hits = glob.glob(f"{top}/**/{name}", recursive=True)
+        if hits:
+            return sorted(hits)[0]
     return None
 
 
@@ -189,12 +214,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     import onnxruntime as ort
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    onnx_path = find_file("chest_xray_densenet121.onnx")
+    show_inputs()
+    onnx_path = find_file("chest_xray_densenet121.onnx") or find_file("model.onnx")
     if not onnx_path:
-        for dirpath, dirnames, filenames in os.walk("/kaggle/input", followlinks=True):
-            if dirpath.count("/") > 7 or len(dirnames) > 500:
-                dirnames[:] = []
-            print("  ", dirpath, sorted(filenames)[:5], flush=True)
         sys.exit("chest_xray_densenet121.onnx not found under /kaggle/input: add the ChestX-ray14 model as input")
     found = find_file("platt_params.json")
     platt_path = [found] if found else []
