@@ -13,3 +13,4 @@ paper/*.out
 paper/*.blg
 paper/*.fls
 paper/*.fdb_latexmk
+external/results/cohort.csv

@@ -1,0 +1,256 @@
+{
+ "n_images": 64736,
+ "n_train_patients": 64534,
+ "n_valid": 202,
+ "per_label": {
+  "Atelectasis": {
+   "nih_test_auroc": 0.759,
+   "chexpert_train": {
+    "auroc": 0.6797794891642619,
+    "lo": 0.6742930476026687,
+    "hi": 0.6855243571645756,
+    "n": 54592,
+    "positives": 9575
+   },
+   "chexpert_valid_radiologist": {
+    "auroc": 0.7508661417322835,
+    "lo": 0.6779017555025618,
+    "hi": 0.8121197931909082,
+    "n": 202,
+    "positives": 75
+   },
+   "prevalence_heldout": 0.17369817882309874,
+   "mean_predicted_nih_platt": 0.06856090575456619,
+   "ece_nih_platt": 0.10516538472279022,
+   "ece_local_platt": 0.008784334166529444,
+   "mean_predicted_local_platt": 0.18102452336900168
+  },
+  "Cardiomegaly": {
+   "nih_test_auroc": 0.8739,
+   "chexpert_train": {
+    "auroc": 0.7911849590464273,
+    "lo": 0.7852207326403678,
+    "hi": 0.7971549262188822,
+    "n": 62086,
+    "positives": 6525
+   },
+   "chexpert_valid_radiologist": {
+    "auroc": 0.7941176470588235,
+    "lo": 0.729222301654702,
+    "hi": 0.8552920515024229,
+    "n": 202,
+    "positives": 66
+   },
+   "prevalence_heldout": 0.10480349344978165,
+   "mean_predicted_nih_platt": 0.033116426318883896,
+   "ece_nih_platt": 0.07168706601472752,
+   "ece_local_platt": 0.002719414698595795,
+   "mean_predicted_local_platt": 0.10584685483533643
+  },
+  "Effusion": {
+   "nih_test_auroc": 0.8215,
+   "chexpert_train": {
+    "auroc": 0.824435043203041,
+    "lo": 0.8207711937240197,
+    "hi": 0.8277789029538126,
+    "n": 61177,
+    "positives": 18217
+   },
+   "chexpert_valid_radiologist": {
+    "auroc": 0.8506567028985508,
+    "lo": 0.797234034348005,
+    "hi": 0.8991765048002021,
+    "n": 202,
+    "positives": 64
+   },
+   "prevalence_heldout": 0.2983086853501103,
+   "mean_predicted_nih_platt": 0.0962468609213829,
+   "ece_nih_platt": 0.2020618312947488,
+   "ece_local_platt": 0.009338689277686241,
+   "mean_predicted_local_platt": 0.2948819147459627
+  },
+  "Pneumonia": {
+   "nih_test_auroc": 0.7034,
+   "chexpert_train": {
+    "auroc": 0.5804185124365575,
+    "lo": 0.568169412708067,
+    "hi": 0.5933562680205312,
+    "n": 59074,
+    "positives": 1877
+   },
+   "chexpert_valid_radiologist": {
+    "auroc": 0.8395618556701031,
+    "lo": 0.700507614213198,
+    "hi": 0.9475180837563452,
+    "n": 202,
+    "positives": 8
+   },
+   "prevalence_heldout": 0.03191624365482233,
+   "mean_predicted_nih_platt": 0.014011701568961143,
+   "ece_nih_platt": 0.01813581832391076,
+   "ece_local_platt": 0.0008126856360774828,
+   "mean_predicted_local_platt": 0.03110355801874485
+  },
+  "Pneumothorax": {
+   "nih_test_auroc": 0.8574,
+   "chexpert_train": {
+    "auroc": 0.693020549951229,
+    "lo": 0.6841549471675231,
+    "hi": 0.7014608701470084,
+    "n": 63719,
+    "positives": 3892
+   },
+   "chexpert_valid_radiologist": {
+    "auroc": 0.6754578754578755,
+    "lo": 0.5776372696677265,
+    "hi": 0.7677838827838827,
+    "n": 202,
+    "positives": 7
+   },
+   "prevalence_heldout": 0.06178772483866538,
+   "mean_predicted_nih_platt": 0.10648033767938614,
+   "ece_nih_platt": 0.04469815819418805,
+   "ece_local_platt": 0.003270520954488859,
+   "mean_predicted_local_platt": 0.05879164894942988
+  },
+  "Consolidation": {
+   "nih_test_auroc": 0.7328,
+   "chexpert_train": {
+    "auroc": 0.6828524370968583,
+    "lo": 0.6744183253904208,
+    "hi": 0.6912504545477749,
+    "n": 56802,
+    "positives": 3396
+   },
+   "chexpert_valid_radiologist": {
+    "auroc": 0.871875,
+    "lo": 0.8102905746787885,
+    "hi": 0.9224820796377147,
+    "n": 202,
+    "positives": 32
+   },
+   "prevalence_heldout": 0.05918201218841441,
+   "mean_predicted_nih_platt": 0.03662283718585968,
+   "ece_nih_platt": 0.022572459048284147,
+   "ece_local_platt": 0.003561281207844402,
+   "mean_predicted_local_platt": 0.061555638999030625
+  },
+  "Edema": {
+   "nih_test_auroc": 0.8348,
+   "chexpert_train": {
+    "auroc": 0.7276516632977987,
+    "lo": 0.7230495097066537,
+    "hi": 0.732347483120959,
+    "n": 60665,
+    "positives": 12232
+   },
+   "chexpert_valid_radiologist": {
+    "auroc": 0.8077380952380953,
+    "lo": 0.7355062370710963,
+    "hi": 0.8727706562229351,
+    "n": 202,
+    "positives": 42
+   },
+   "prevalence_heldout": 0.20227567868406407,
+   "mean_predicted_nih_platt": 0.028135111555457115,
+   "ece_nih_platt": 0.17414056307216183,
+   "ece_local_platt": 0.011941549885582813,
+   "mean_predicted_local_platt": 0.19626408376944315
+  }
+ },
+ "subgroups": {
+  "Sex=Female": {
+   "n": 28725,
+   "mean_auroc": 0.7217148730142637,
+   "per_label": {
+    "Atelectasis": 0.6740021804538078,
+    "Cardiomegaly": 0.784873911038236,
+    "Effusion": 0.8390117253808708,
+    "Pneumonia": 0.593430680554921,
+    "Pneumothorax": 0.7134450883943569,
+    "Consolidation": 0.702905679629731,
+    "Edema": 0.7443348456479224
+   }
+  },
+  "Sex=Male": {
+   "n": 35808,
+   "mean_auroc": 0.704168851435764,
+   "per_label": {
+    "Atelectasis": 0.6853408800599886,
+    "Cardiomegaly": 0.7962591822126958,
+    "Effusion": 0.8134045277587543,
+    "Pneumonia": 0.5703920108476994,
+    "Pneumothorax": 0.6766896081215448,
+    "Consolidation": 0.6662581948602971,
+    "Edema": 0.7208375561893685
+   }
+  },
+  "age_band=40-59": {
+   "n": 19464,
+   "mean_auroc": 0.7185848367249845,
+   "per_label": {
+    "Atelectasis": 0.696287233205519,
+    "Cardiomegaly": 0.8084718637660633,
+    "Effusion": 0.8324596780853657,
+    "Pneumonia": 0.5757432925314031,
+    "Pneumothorax": 0.6962253489497152,
+    "Consolidation": 0.6847597353043281,
+    "Edema": 0.7361467052324975
+   }
+  },
+  "age_band=60+": {
+   "n": 35129,
+   "mean_auroc": 0.6918784949061269,
+   "per_label": {
+    "Atelectasis": 0.6474434401201504,
+    "Cardiomegaly": 0.7689760216083679,
+    "Effusion": 0.7993420822969689,
+    "Pneumonia": 0.5666907650804954,
+    "Pneumothorax": 0.6930472267141412,
+    "Consolidation": 0.6584836479605288,
+    "Edema": 0.7091662805622356
+   }
+  },
+  "age_band=<40": {
+   "n": 9938,
+   "mean_auroc": 0.7432969105758938,
+   "per_label": {
+    "Atelectasis": 0.7315990292389913,
+    "Cardiomegaly": 0.8125789274268957,
+    "Effusion": 0.8525324007688843,
+    "Pneumonia": 0.6236547728186207,
+    "Pneumothorax": 0.6904251885550771,
+    "Consolidation": 0.7366182094095026,
+    "Edema": 0.7556698458132848
+   }
+  },
+  "view=AP": {
+   "n": 49983,
+   "mean_auroc": 0.7012175059544477,
+   "per_label": {
+    "Atelectasis": 0.6436733647160688,
+    "Cardiomegaly": 0.7793914989751153,
+    "Effusion": 0.8056738499469979,
+    "Pneumonia": 0.607417829667533,
+    "Pneumothorax": 0.6979432908841688,
+    "Consolidation": 0.6841641556257999,
+    "Edema": 0.6902585518654489
+   }
+  },
+  "view=PA": {
+   "n": 14549,
+   "mean_auroc": 0.7516359776418898,
+   "per_label": {
+    "Atelectasis": 0.7569063814741047,
+    "Cardiomegaly": 0.8227138854411581,
+    "Effusion": 0.8626996875263828,
+    "Pneumonia": 0.6442259867926066,
+    "Pneumothorax": 0.6902944984288365,
+    "Consolidation": 0.7154551656227132,
+    "Edema": 0.7691562382074267
+   }
+  }
+ },
+ "mean_auroc_chexpert_train": 0.7113346648851676,
+ "mean_auroc_nih_test": 0.7975428571428572
+}

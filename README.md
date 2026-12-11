@@ -32,6 +32,42 @@ All runs use the same data, split and pipeline: ImageNet-pretrained backbone, 22
 
 ![Per-class AUROC](v2.1/analysis/per_class_auroc.png)
 
+## External validation on CheXpert (V2.1 model, unchanged)
+
+The released DenseNet121 (ONNX, with its NIH-fitted Platt calibration) was run, without retraining, on CheXpert
+(Stanford): one frontal image per patient from the training split (64,534 patients; labels extracted from reports,
+uncertain labels left out per finding) and all 202 frontal images of the validation split (labels from radiologists).
+Seven findings exist in both label sets. Code: `external/chexpert_external.py`; Kaggle (CPU):
+`notebooks/lung_external_chexpert_cpu.ipynb`, about 3 hours. CheXpert itself is not redistributed here.
+
+![AUROC on NIH and CheXpert, and calibration before and after a local refit](external/results/external_validation.png)
+
+| Finding | NIH test AUROC | CheXpert, report labels [95% CI] | CheXpert, radiologist labels (positives) | ECE, NIH calibration | ECE, refitted |
+|---|---|---|---|---|---|
+| Atelectasis | 0.759 | 0.680 [0.674, 0.686] | 0.751 (75) | 0.105 | 0.009 |
+| Cardiomegaly | 0.874 | 0.791 [0.785, 0.797] | 0.794 (66) | 0.072 | 0.003 |
+| Effusion | 0.822 | 0.824 [0.821, 0.828] | 0.851 (64) | 0.202 | 0.009 |
+| Pneumonia | 0.703 | 0.580 [0.568, 0.593] | 0.840 (8) | 0.018 | 0.001 |
+| Pneumothorax | 0.857 | 0.693 [0.684, 0.701] | 0.675 (7) | 0.045 | 0.003 |
+| Consolidation | 0.733 | 0.683 [0.674, 0.691] | 0.872 (32) | 0.023 | 0.004 |
+| Edema | 0.835 | 0.728 [0.723, 0.732] | 0.808 (42) | 0.174 | 0.012 |
+| **Mean** | **0.798** | **0.711** | **0.799** | | |
+
+1. **On report-labelled CheXpert the model lost about 0.09 AUROC** (mean 0.798 to 0.711); six of seven findings
+   dropped, pneumothorax and pneumonia most. Effusion held (0.822 to 0.824).
+2. **On the 202 radiologist-labelled images it matched its NIH score** (mean 0.799). Part of the drop on the large set is
+   therefore likely label noise from report mining, not only a different hospital. The radiologist set is small (7-8
+   positives for pneumothorax and pneumonia), so its per-finding values are uncertain.
+3. **The NIH calibration does not transfer.** The model's calibrated probabilities were far below CheXpert's rates
+   (effusion: mean predicted 0.10 vs 0.30 observed; edema 0.03 vs 0.20), with expected calibration error up to 0.20.
+   Refitting the two Platt parameters per finding on 20% of CheXpert patients brought it to 0.012 or less on the rest.
+4. **Subgroups (report labels):** PA images scored higher than AP (mean AUROC 0.752 vs 0.701), patients under 40 higher
+   than over 60 (0.743 vs 0.692), women slightly higher than men (0.722 vs 0.704). AP films are mostly bedside
+   images of sicker patients.
+
+**What this means for use:** the ranking transfers moderately; the probabilities do not. A site using the model should
+recalibrate on a small local labelled sample before reading its outputs as risks.
+
 ## V2.1: seeds, validation-fitted calibration, subgroups and Grad-CAM
 
 - Notebook (Kaggle, T4 GPU, about 4 hours including image caching): [`v2.1/lung-v21-chestxray14.ipynb`](v2.1/lung-v21-chestxray14.ipynb) · [run on Kaggle](https://www.kaggle.com/code/muzammalhussain11/chestx-ray14-v2-1-seeds-calibration-subgroups)
