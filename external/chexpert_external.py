@@ -39,12 +39,12 @@ def preprocess(path: str) -> np.ndarray:
     return ((np.stack([g] * 3) - MEAN[:, None, None]) / STD[:, None, None])[None].astype(np.float32)
 
 
-def find_file(name: str, root: str = "/kaggle/input", max_depth: int = 6) -> str | None:
+def find_file(name: str, root: str = "/kaggle/input", max_depth: int = 9) -> str | None:
     """Find a file by name without listing image folders (CheXpert has ~200,000 images; a recursive glob over
     them on Kaggle's mounted input takes hours). Skips patientNNNNN folders and folders with >500 subfolders."""
     import re
     base = root.rstrip("/").count("/")
-    for dirpath, dirnames, filenames in os.walk(root):
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=True):   # Kaggle mounts inputs via symlinks
         if name in filenames:
             return os.path.join(dirpath, name)
         if dirpath.count("/") - base >= max_depth or len(dirnames) > 500:
@@ -191,6 +191,10 @@ def main(argv=None):
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     onnx_path = find_file("chest_xray_densenet121.onnx")
     if not onnx_path:
+        for dirpath, dirnames, filenames in os.walk("/kaggle/input", followlinks=True):
+            if dirpath.count("/") > 7 or len(dirnames) > 500:
+                dirnames[:] = []
+            print("  ", dirpath, sorted(filenames)[:5], flush=True)
         sys.exit("chest_xray_densenet121.onnx not found under /kaggle/input: add the ChestX-ray14 model as input")
     found = find_file("platt_params.json")
     platt_path = [found] if found else []
