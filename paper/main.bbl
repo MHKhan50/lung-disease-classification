@@ -1,4 +1,4 @@
-\begin{thebibliography}{17}
+\begin{thebibliography}{18}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -129,5 +129,19 @@ Ramprasaath~R. Selvaraju, Michael Cogswell, Abhishek Das, Ramakrishna Vedantam,
   localization.
 \newblock In \emph{Proceedings of the IEEE International Conference on Computer
   Vision (ICCV)}, pages 618--626, 2017.
+
+\bibitem[Irvin et~al.(2019)Irvin, Rajpurkar, Ko, Yu, Ciurea-Ilcus, Chute,
+  Marklund, Haghgoo, Ball, Shpanskaya, Seekins, Mong, Halabi, Sandberg, Jones,
+  Larson, Langlotz, Patel, Lungren, and Ng]{irvin2019chexpert}
+Jeremy Irvin, Pranav Rajpurkar, Michael Ko, Yifan Yu, Silviana Ciurea-Ilcus,
+  Chris Chute, Henrik Marklund, Behzad Haghgoo, Robyn Ball, Katie Shpanskaya,
+  Jayne Seekins, David~A. Mong, Safwan~S. Halabi, Jesse~K. Sandberg, Ricky
+  Jones, David~B. Larson, Curtis~P. Langlotz, Bhavik~N. Patel, Matthew~P.
+  Lungren, and Andrew~Y. Ng.
+\newblock {CheXpert}: A large chest radiograph dataset with uncertainty labels
+  and expert comparison.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~33, pages 590--597, 2019.
+\newblock \doi{10.1609/aaai.v33i01.3301590}.
 
 \end{thebibliography}

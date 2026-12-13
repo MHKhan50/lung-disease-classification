@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-Class-weighted binary cross-entropy is a common default for multi-label chest X-ray classification, and models are usually judged by mean AUROC alone. We train DenseNet121 (three seeds) and EfficientNet-B0 on NIH ChestX-ray14 with the official patient-wise split and study what AUROC does not show. Seed-to-seed variation is small (test mean AUROC 0.801 to 0.803, standard deviation 0.001), and averaging the three DenseNet121 runs gives 0.814. The predicted probabilities, however, are 2.3 to 16 times the true prevalence (mean expected calibration error, ECE, 0.26 to 0.29). We show that this inflation is almost exactly what the class weights predict: subtracting the logarithm of each label's positive weight from the logits, a correction that needs no data, lowers mean ECE to 0.016 to 0.018, close to per-class Platt scaling fitted on the validation set (0.011), and the fitted Platt intercepts track the same offsets. Neither correction fully survives a shift in label prevalence: the official test split has more findings than the validation split (62\% against 43\% of images), and pneumothorax remains under-predicted after both. Finally, we show how a subgroup table can mislead: a single hernia case among 8,290 test images of patients under 40 made that group look up to 0.05 worse and unstable across seeds; with labels restricted to at least 10 positives, the gap disappears. Code, predictions and a browser demo whose outputs match the Python pipeline within 0.2 percentage points are public.
+Class-weighted binary cross-entropy is a common default for multi-label chest X-ray classification, and models are usually judged by mean AUROC alone. We train DenseNet121 (three seeds) and EfficientNet-B0 on NIH ChestX-ray14 with the official patient-wise split and study what AUROC does not show. Seed-to-seed variation is small (test mean AUROC 0.801 to 0.803, standard deviation 0.001), and averaging the three DenseNet121 runs gives 0.814. The predicted probabilities, however, are 2.3 to 16 times the true prevalence (mean expected calibration error, ECE, 0.26 to 0.29). We show that this inflation is almost exactly what the class weights predict: subtracting the logarithm of each label's positive weight from the logits, a correction that needs no data, lowers mean ECE to 0.016 to 0.018, close to per-class Platt scaling fitted on the validation set (0.011), and the fitted Platt intercepts track the same offsets. Neither correction fully survives a shift in label prevalence: the official test split has more findings than the validation split (62\% against 43\% of images), and pneumothorax remains under-predicted after both. Run unchanged on 64,736 CheXpert images from another hospital, the model kept its ranking on 202 radiologist-labelled images (mean AUROC 0.799 against 0.798 on the same seven findings at NIH) but fell to 0.711 on report-mined labels, and its NIH calibration did not transfer (ECE up to 0.20); refitting two parameters per finding on 20\% of CheXpert patients brought ECE to 0.012 or less. Finally, we show how a subgroup table can mislead: a single hernia case among 8,290 test images of patients under 40 made that group look up to 0.05 worse and unstable across seeds; with labels restricted to at least 10 positives, the gap disappears. Code, predictions and a browser demo whose outputs match the Python pipeline within 0.2 percentage points are public.
 \end{abstract}
 
 \section{Introduction}
@@ -42,6 +42,7 @@ This paper reports a small, fully reproducible study of these issues. Our contri
   \item A patient-wise ChestX-ray14 baseline with three DenseNet121 seeds and EfficientNet-B0, patient-level bootstrap intervals and a seed-averaged model (Section~\ref{sec:auroc}).
   \item Evidence that class weighting inflates multi-label probabilities by the amount its weights predict, and that a closed-form logit adjustment removes most of the error without fitting any parameter (Section~\ref{sec:calibration}).
   \item An analysis of how label-prevalence shift between the official validation and test splits leaves residual miscalibration (Section~\ref{sec:shift}).
+  \item An external validation on CheXpert showing that ranking transfers better than calibration, and that a small local refit restores calibration (Section~\ref{sec:external}).
   \item A worked example of a misleading subgroup result caused by a label with one positive case, with a simple reporting rule (Section~\ref{sec:subgroups}).
 \end{enumerate}
 We also release a browser demo that runs the calibrated model without uploading images.
@@ -185,13 +186,64 @@ Our first subgroup analysis suggested that the model was worse and unstable for 
 
 We exported DenseNet121 seed 2 to ONNX with two outputs, raw probabilities and class activation maps (for global average pooling followed by one linear layer these equal Grad-CAM~\cite{selvaraju2017gradcam} up to a constant), and built a static web app that runs it in the browser with ONNX Runtime Web and applies the validation-fitted calibration. A canvas resize differs from the Pillow resize used in training and changed probabilities by up to 4 percentage points; reimplementing Pillow's antialiased bilinear filter in JavaScript (maximum difference of one grey level) brought the browser outputs within 0.2 percentage points of the Python reference on three test images.
 
+\subsection{External validation on CheXpert}
+\label{sec:external}
+
+To test whether these findings hold outside the training hospital, the deployed model (DenseNet121 seed 2 with its
+NIH-fitted Platt calibration, exported to ONNX) was run without any retraining on CheXpert~\cite{irvin2019chexpert}
+from Stanford Hospital: one frontal image per patient from its training split (64,534 patients; labels mined from
+reports, with uncertain labels left out per finding) and all 202 frontal images of its validation split, labelled by
+radiologists. Seven findings exist in both label sets. For calibration, two Platt parameters per finding were refitted
+on 20\% of CheXpert patients and evaluated on the other 80\%.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{External validation of DenseNet121 seed 2 on CheXpert, without retraining. Report-label AUROC with 95\% bootstrap intervals; radiologist labels with the number of positives among 202 images. ECE on held-out CheXpert patients with the NIH calibration and after refitting on 20\% of CheXpert patients.}
+\label{tab:external}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Finding & NIH test & CheXpert, report labels & CheXpert, radiologist (pos.) & ECE, NIH & ECE, refitted \\
+\midrule
+Atelectasis & 0.759 & 0.680 [0.674, 0.686] & 0.751 (75) & 0.105 & 0.009 \\
+Cardiomegaly & 0.874 & 0.791 [0.785, 0.797] & 0.794 (66) & 0.072 & 0.003 \\
+Effusion & 0.822 & 0.824 [0.821, 0.828] & 0.851 (64) & 0.202 & 0.009 \\
+Pneumonia & 0.703 & 0.580 [0.568, 0.593] & 0.840 (8) & 0.018 & 0.001 \\
+Pneumothorax & 0.857 & 0.693 [0.684, 0.701] & 0.675 (7) & 0.045 & 0.003 \\
+Consolidation & 0.733 & 0.683 [0.674, 0.691] & 0.872 (32) & 0.023 & 0.004 \\
+Edema & 0.835 & 0.728 [0.723, 0.732] & 0.808 (42) & 0.174 & 0.012 \\
+\midrule
+Mean & 0.798 & 0.711 & 0.799 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{external_validation.pdf}
+\caption{Left: AUROC on the NIH test split and on report-labelled CheXpert (95\% bootstrap intervals). Right: expected calibration error on held-out CheXpert patients with the NIH-fitted calibration and after refitting on 20\% of CheXpert patients.}
+\label{fig:external}
+\end{figure}
+
+On report-labelled CheXpert, mean AUROC fell from 0.798 to 0.711; six of seven findings dropped, pneumonia and
+pneumothorax most, while effusion held (0.822 to 0.824). On the 202 radiologist-labelled images the model matched its
+NIH score (mean 0.799), so part of the drop on the large set is likely noise in report-mined labels rather than a
+different hospital alone; with 7 and 8 positives, the radiologist values for pneumothorax and pneumonia are uncertain
+(Table~\ref{tab:external}). Calibration did not transfer (Figure~\ref{fig:external}): the NIH-calibrated probabilities
+were far below CheXpert's rates (effusion: mean predicted 0.10 against 0.30 observed; edema 0.03 against 0.20), with
+ECE up to 0.20. This is the prevalence shift of Section~\ref{sec:shift} in a stronger form. Refitting the two Platt
+parameters per finding on 20\% of CheXpert patients brought ECE to 0.012 or less on the rest. Posteroanterior images
+scored higher than anteroposterior ones (mean AUROC 0.752 against 0.701), which are mostly bedside films of sicker
+patients.
+
 \section{Limitations}
 
-All images come from one hospital, labels were mined from report text and are known to be noisy~\cite{oakdenrayner2020exploring}, and we use $224\times224$ input with flips only, so absolute AUROC is below strong published results. Only DenseNet121 has several seeds. The logit adjustment assumes that training converged to the weighted-loss optimum; it worked well here but is not guaranteed for other set-ups. We did not annotate chest drains, so we cannot test the drain shortcut for pneumothorax~\cite{oakdenrayner2020hidden}, although its heatmaps spread over both lungs rather than the pleural edge. The models are research artefacts, not medical devices.
+Training images come from one hospital, and the external validation covers one more (CheXpert), mostly with report-mined labels; only 202 external images have radiologist labels, with 7 to 8 positives for pneumothorax and pneumonia. NIH labels were also mined from report text and are known to be noisy~\cite{oakdenrayner2020exploring}, and we use $224\times224$ input with flips only, so absolute AUROC is below strong published results. Only DenseNet121 has several seeds. The logit adjustment assumes that training converged to the weighted-loss optimum; it worked well here but is not guaranteed for other set-ups. We did not annotate chest drains, so we cannot test the drain shortcut for pneumothorax~\cite{oakdenrayner2020hidden}, although its heatmaps spread over both lungs rather than the pleural edge. The models are research artefacts, not medical devices.
 
 \section{Conclusion}
 
-For a class-weighted multi-label chest X-ray classifier, mean AUROC was stable across seeds, but the probabilities were badly miscalibrated by an amount that the class weights predict. Subtracting the log weights is a free first fix; fitting on held-out patients is better; and neither holds when label prevalence shifts. Subgroup claims need positive counts next to them. We recommend reporting calibration alongside AUROC, stating whether class weights were used and how they were corrected, and publishing subgroup tables with their counts.
+For a class-weighted multi-label chest X-ray classifier, mean AUROC was stable across seeds, but the probabilities were badly miscalibrated by an amount that the class weights predict. Subtracting the log weights is a free first fix; fitting on held-out patients is better; and neither holds when label prevalence shifts or the model moves to another hospital, where a small local refit restores calibration. Subgroup claims need positive counts next to them. We recommend reporting calibration alongside AUROC, stating whether class weights were used and how they were corrected, and publishing subgroup tables with their counts.
 
 \section*{Acknowledgements}
 This work extends the author's MSc dissertation on chest X-ray classification at Glasgow Caledonian University. The author thanks Dr Sajid Nazir, who supervised that dissertation.
