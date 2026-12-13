@@ -13,6 +13,7 @@
 \hypersetup{pdftitle={Class Weights Miscalibrate Chest X-ray Classifiers by a Predictable Amount: Calibration, Prevalence Shift and Subgroup Noise in a Reproducible ChestX-ray14 Baseline},pdfauthor={Muzammal Hussain}}
 \usepackage{xurl}
 \usepackage{xcolor}
+\usepackage[section]{placeins}
 \sisetup{detect-all}
 \graphicspath{{figures/}}
 
@@ -27,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-Class-weighted binary cross-entropy is a common default for multi-label chest X-ray classification, and models are usually judged by mean AUROC alone. We train DenseNet121 (three seeds) and EfficientNet-B0 on NIH ChestX-ray14 with the official patient-wise split and study what AUROC does not show. Seed-to-seed variation is small (test mean AUROC 0.801 to 0.803, standard deviation 0.001), and averaging the three DenseNet121 runs gives 0.814. The predicted probabilities, however, are 2.3 to 16 times the true prevalence (mean expected calibration error, ECE, 0.26 to 0.29). We show that this inflation is almost exactly what the class weights predict: subtracting the logarithm of each label's positive weight from the logits, a correction that needs no data, lowers mean ECE to 0.016 to 0.018, close to per-class Platt scaling fitted on the validation set (0.011), and the fitted Platt intercepts track the same offsets. Neither correction fully survives a shift in label prevalence: the official test split has more findings than the validation split (62\% against 43\% of images), and pneumothorax remains under-predicted after both. Finally, we show how a subgroup table can mislead: a single hernia case among 8,290 test images of patients under 40 made that group look up to 0.04 worse and unstable across seeds; with labels restricted to at least 10 positives, the gap disappears. Code, predictions and a browser demo whose outputs match the Python pipeline within 0.2 percentage points are public.
+Class-weighted binary cross-entropy is a common default for multi-label chest X-ray classification, and models are usually judged by mean AUROC alone. We train DenseNet121 (three seeds) and EfficientNet-B0 on NIH ChestX-ray14 with the official patient-wise split and study what AUROC does not show. Seed-to-seed variation is small (test mean AUROC 0.801 to 0.803, standard deviation 0.001), and averaging the three DenseNet121 runs gives 0.814. The predicted probabilities, however, are 2.3 to 16 times the true prevalence (mean expected calibration error, ECE, 0.26 to 0.29). We show that this inflation is almost exactly what the class weights predict: subtracting the logarithm of each label's positive weight from the logits, a correction that needs no data, lowers mean ECE to 0.016 to 0.018, close to per-class Platt scaling fitted on the validation set (0.011), and the fitted Platt intercepts track the same offsets. Neither correction fully survives a shift in label prevalence: the official test split has more findings than the validation split (62\% against 43\% of images), and pneumothorax remains under-predicted after both. Finally, we show how a subgroup table can mislead: a single hernia case among 8,290 test images of patients under 40 made that group look up to 0.05 worse and unstable across seeds; with labels restricted to at least 10 positives, the gap disappears. Code, predictions and a browser demo whose outputs match the Python pipeline within 0.2 percentage points are public.
 \end{abstract}
 
 \section{Introduction}
@@ -96,7 +97,7 @@ Average of three DenseNet121 seeds & \textbf{0.814} & 0.808--0.819 \\
 
 Table~\ref{tab:auroc} shows the main results. The three DenseNet121 runs differ by at most 0.002 in mean AUROC (standard deviation 0.0010); the largest per-label difference between seeds is 0.019 (hernia). Averaging their predicted probabilities raises mean AUROC to 0.814, 0.011{} above seed 2 (paired patient bootstrap 95\% interval 0.009 to 0.013). EfficientNet-B0 trained in about half the time but scored 0.013{} below DenseNet121 seed 2 (paired interval 0.009 to 0.017). The easiest labels were emphysema, hernia and cardiomegaly (AUROC 0.87 to 0.92); the hardest were infiltration, pneumonia and consolidation (0.69 to 0.74), which share a similar radiographic appearance and may also have the least reliable report-derived labels~\cite{oakdenrayner2020exploring}. Figure~\ref{fig:perlabel} shows every label: the seeds agree closely on each one, and EfficientNet-B0 falls behind most on mass, emphysema and nodule (0.020 to 0.028 below the DenseNet121 mean).
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\linewidth]{per_label_auroc.pdf}
 \caption{Test AUROC for each label and model, labels ordered by their mean over the four runs.}
@@ -106,7 +107,7 @@ Table~\ref{tab:auroc} shows the main results. The three DenseNet121 runs differ 
 \subsection{Class weights inflate probabilities by a predictable amount}
 \label{sec:calibration}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{calibration.pdf}
 \caption{Mean predicted probability per label on the test split for DenseNet121 seed 2: raw, after subtracting $\log w_k$ (no fitting), and after Platt scaling fitted on the validation split, against the test prevalence.}
@@ -144,7 +145,7 @@ The official ChestX-ray14 test split is not a random sample of patients: 62\% of
 
 A common safety idea is to let the model keep its most confident images and refer the rest. Ranking images by mean binary entropy and keeping the 50\% with the lowest entropy raises DenseNet121 seed 2 from 0.803 to 0.822 mean AUROC with raw probabilities, but only to 0.807 with calibrated probabilities; for EfficientNet-B0 the calibrated gain is close to zero. Calibrated entropy reflects how common a finding is more than how hard an image is, so it is a weak referral signal on its own. Figure~\ref{fig:referral} shows the full curves.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.62\linewidth]{referral.pdf}
 \caption{Mean AUROC on the images the model keeps when the most uncertain images (highest mean binary entropy) are referred, using raw (solid) or Platt-calibrated (dashed) probabilities.}
@@ -171,14 +172,14 @@ Age 60--100 & 6,078 & 0.788 / 0.788 / 0.789 & 0.788 / 0.788 / 0.789 \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.55\linewidth]{subgroup_noise.pdf}
 \caption{Range of per-label AUROC across the three DenseNet121 seeds against the number of positive cases in each subgroup--label cell. Cells with very few positives produce AUROC values that change wildly between seeds.}
 \label{fig:noise}
 \end{figure}
 
-Our first subgroup analysis suggested that the model was worse and unstable for patients under 40: mean AUROC over 14 labels was 0.767 and 0.796 for two DenseNet121 seeds and 0.741 for EfficientNet-B0. Counting positives explained it. The 8,290 test images of patients under 40 contain exactly one hernia case, so the hernia AUROC in that group is decided by where one image ranks (from 0.14 to 0.69 across the four runs), and that single number moved the 14-label mean. Restricting the mean to labels with at least 10 positives in the group, patients under 40 score the same as the rest of the test set (Table~\ref{tab:subgroups}). Men and women differ by at most 0.006, and the oldest band is lowest by about 0.01. Figure~\ref{fig:noise} shows how isolated the problem is: across all subgroup--label cells, the AUROC range between the three DenseNet121 seeds is at most 0.033 whenever a cell has 29 or more positives, but 0.42 for the cell with one positive. Subgroup tables should report positive counts per cell and either exclude or pool sparse cells.
+Our first subgroup analysis suggested that the model was worse and unstable for patients under 40: mean AUROC over 14 labels was 0.764, 0.767 and 0.796 for the three DenseNet121 seeds and 0.741 for EfficientNet-B0. Counting positives explained it. The 8,290 test images of patients under 40 contain exactly one hernia case, so the hernia AUROC in that group is decided by where one image ranks (from 0.14 to 0.69 across the four runs), and that single number moved the 14-label mean. Restricting the mean to labels with at least 10 positives in the group, patients under 40 score the same as the rest of the test set (Table~\ref{tab:subgroups}). Men and women differ by at most 0.005, and the oldest band is lowest by about 0.01. Figure~\ref{fig:noise} shows how isolated the problem is: across all subgroup--label cells, the AUROC range between the three DenseNet121 seeds is at most 0.033 whenever a cell has 29 or more positives, but 0.42 for the cell with one positive. Subgroup tables should report positive counts per cell and either exclude or pool sparse cells.
 
 \subsection{Deployment check}
 
