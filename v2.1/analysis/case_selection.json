@@ -1,0 +1,93 @@
+{
+ "rule": "Cases are chosen by a fixed rule from the stored seed-2 test probabilities (results/densenet121_seed2_test_probs.npy),\nnot by eye. For Cardiomegaly, Effusion and Pneumothorax:\n  * the positive test image with the highest score (found),\n  * the test image without that label with the highest score (false alarm),\n  * the positive test image with the lowest score (missed).\nThe released ONNX model returns the class activation map of each label (7 x 7 for a 224 x 224 input); it is upsampled\nbilinearly to the original 1024 x 1024 radiograph and only its top 20% (above the 80th percentile of the map) is\nshown. Titles give the raw score and the score after the per-label Platt scaling fitted on validation data.",
+ "cases": [
+  {
+   "label": "Cardiomegaly",
+   "kind": "found",
+   "image": "00000211_004.png",
+   "stored_raw": 0.9990234375,
+   "reference": [
+    "Cardiomegaly",
+    "Effusion",
+    "Infiltration",
+    "Edema"
+   ]
+  },
+  {
+   "label": "Cardiomegaly",
+   "kind": "false alarm",
+   "image": "00000211_003.png",
+   "stored_raw": 0.9990234375,
+   "reference": [
+    "No Finding"
+   ]
+  },
+  {
+   "label": "Cardiomegaly",
+   "kind": "missed",
+   "image": "00018496_009.png",
+   "stored_raw": 0.00453948974609375,
+   "reference": [
+    "Atelectasis",
+    "Cardiomegaly",
+    "Effusion"
+   ]
+  },
+  {
+   "label": "Effusion",
+   "kind": "found",
+   "image": "00020113_014.png",
+   "stored_raw": 0.99560546875,
+   "reference": [
+    "Atelectasis",
+    "Effusion"
+   ]
+  },
+  {
+   "label": "Effusion",
+   "kind": "false alarm",
+   "image": "00022837_001.png",
+   "stored_raw": 0.99658203125,
+   "reference": [
+    "No Finding"
+   ]
+  },
+  {
+   "label": "Effusion",
+   "kind": "missed",
+   "image": "00015605_009.png",
+   "stored_raw": 0.0204925537109375,
+   "reference": [
+    "Effusion"
+   ]
+  },
+  {
+   "label": "Pneumothorax",
+   "kind": "found",
+   "image": "00028148_005.png",
+   "stored_raw": 0.99853515625,
+   "reference": [
+    "Pneumothorax"
+   ]
+  },
+  {
+   "label": "Pneumothorax",
+   "kind": "false alarm",
+   "image": "00014083_017.png",
+   "stored_raw": 0.99853515625,
+   "reference": [
+    "No Finding"
+   ]
+  },
+  {
+   "label": "Pneumothorax",
+   "kind": "missed",
+   "image": "00026392_007.png",
+   "stored_raw": 0.003635406494140625,
+   "reference": [
+    "Pneumothorax",
+    "Emphysema"
+   ]
+  }
+ ]
+}
