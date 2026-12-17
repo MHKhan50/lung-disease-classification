@@ -6,8 +6,8 @@ authors:
   - family-names: Hussain
     given-names: Muzammal
     orcid: "https://orcid.org/0009-0001-2570-5686"
-version: v2.1.1
-date-released: 2026-10-31
+version: v2.2.0
+date-released: 2026-12-17
 doi: 10.5281/zenodo.23065563
 repository-code: "https://github.com/MHKhan50/lung-disease-classification"
 license: MIT
