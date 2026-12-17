@@ -79,8 +79,9 @@ def draw(cases: List[Dict], out: Path) -> None:
         colour = BLUE if c["kind"] == "found" else RED
         ax.set_title(f"{c['label']}, {c['kind']}\nraw {c['p_raw']:.3f} → calibrated {c['p_cal']:.3f}", fontsize=8.5,
                      color=colour)
-        ref = ", ".join(r.replace("_", " ") for r in c["reference"])
-        ax.text(0.02, 0.02, "label: " + ref, transform=ax.transAxes, fontsize=6.5, color="white", va="bottom",
+        import textwrap
+        ref = textwrap.fill("label: " + ", ".join(r.replace("_", " ") for r in c["reference"]), 34)
+        ax.text(0.02, 0.02, ref, transform=ax.transAxes, fontsize=6.5, color="white", va="bottom",
                 bbox=dict(facecolor="black", alpha=0.55, lw=0, pad=1.5))
     cb = fig.colorbar(im, ax=axes, shrink=0.35, location="bottom", pad=0.01)
     cb.set_label("class activation, top 20% of each map (relative)", fontsize=8)
@@ -120,5 +121,7 @@ def redraw(npz_file: str, cases_json: str, out_dir: str) -> None:
     """Draw the figure again from the saved arrays and json (no images or model needed)."""
     z = np.load(npz_file, allow_pickle=True)
     meta = json.load(open(cases_json))["cases"]
-    cases = [dict(m, gray=z[f"gray_{i}"], overlay=z[f"overlay_{i}"]) for i, m in enumerate(meta)]
+    cases = [dict(m, gray=z[f"gray_{i}"], overlay=z[f"overlay_{i}"].astype(np.float32),
+                  **{k: float(z[f"{k}_{i}"]) for k in ("p_raw", "p_cal") if f"{k}_{i}" in z.files})
+             for i, m in enumerate(meta)]
     draw(cases, Path(out_dir))

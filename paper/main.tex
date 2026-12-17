@@ -184,23 +184,37 @@ Our first subgroup analysis suggested that the model was worse and unstable for 
 
 \subsection{Where the model looks}
 \label{sec:gradcam}
-Figure~\ref{fig:gradcam} shows Grad-CAM~\cite{selvaraju2017gradcam} maps from DenseNet121 seed 1 for six labels,
-each on the test image with that label that received the highest score. For cardiomegaly the map sits on the heart
-and for effusion on the lower lung fields. For pneumothorax it spreads over both lungs instead of the lung edge. Many
-pneumothorax images in ChestX-ray14 show a chest drain, which models are known to use as a shortcut
-\cite{oakdenrayner2020hidden}; maps of this kind can neither confirm nor rule that out. Because the six images are the
-highest-scoring correct cases, they show easy cases, not typical ones, and the scores printed above them are the raw,
-class-weighted outputs that Section~\ref{sec:calibration} shows to be inflated.
+Figure~\ref{fig:gradcam} shows class activation maps \cite{zhou2016cam} of the released model (DenseNet121 seed 2,
+the ONNX file of Section~\ref{sec:deploy}); for global average pooling followed by one linear layer these equal
+Grad-CAM \cite{selvaraju2017gradcam} up to a constant. The nine test images are chosen by a fixed rule from the
+stored seed-2 test scores rather than by eye: for cardiomegaly, effusion and pneumothorax, the highest-scoring image
+with the label, the highest-scoring image without it and the lowest-scoring image with it. Only the top 20\% of each
+map is shown, and each title gives the raw score and the score after the validation-fitted Platt scaling of
+Section~\ref{sec:calibration}: raw scores of 0.996 to 0.999 become 0.79 to 0.95.
 
-\begin{figure}[t]
+For the three correct detections the map lies where a reader would look: on the heart for cardiomegaly, the left
+lower zone for effusion and the right upper zone for pneumothorax. The false alarms are more informative. The
+cardiomegaly false alarm is another radiograph of the same patient as the cardiomegaly detection (00000211\_003 and
+\_004), with a heart of similar size but labelled No Finding, which points to a label error rather than a model
+error. The pneumothorax false alarm shows a line along the left chest wall and the map follows it, consistent with
+the chest-drain shortcut described for this dataset \cite{oakdenrayner2020hidden}; one image cannot confirm it. The
+three missed findings have scores of 0.004 to 0.02 and almost no activation, and one of them is an AP portable film.
+Nine images are an illustration, not a measurement; the counts and intervals in the sections above are the evidence.
+
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\linewidth]{gradcam_examples.png}
-  \caption{Grad-CAM maps (DenseNet121 seed 1) on the highest-scoring test image with each of six labels; red marks
-  the regions that raised the score most. The value in brackets is the raw, uncalibrated model output.}
+  \includegraphics[width=0.92\linewidth]{lung_cases.png}
+  \caption{Class activation maps of the released DenseNet121 (seed 2) on nine official test images chosen by the
+  rule in the text. Columns: cardiomegaly, effusion, pneumothorax. Rows: highest-scoring image with the label
+  (blue title), highest-scoring image without it and lowest-scoring image with it (red titles). Red overlay: top 20\%
+  of the label's map, upsampled bilinearly to $1024 \times 1024$ and scaled per image. Titles: raw score and
+  Platt-calibrated score; box: the image's NIH labels. Selection, scores and arrays are in
+  \texttt{v2.1/analysis/case\_figure/}.}
   \label{fig:gradcam}
 \end{figure}
 
 \subsection{Deployment check}
+\label{sec:deploy}
 
 We exported DenseNet121 seed 2 to ONNX with two outputs, raw probabilities and class activation maps (for global average pooling followed by one linear layer these equal Grad-CAM~\cite{selvaraju2017gradcam} up to a constant), and built a static web app that runs it in the browser with ONNX Runtime Web and applies the validation-fitted calibration. A canvas resize differs from the Pillow resize used in training and changed probabilities by up to 4 percentage points; reimplementing Pillow's antialiased bilinear filter in JavaScript (maximum difference of one grey level) brought the browser outputs within 0.2 percentage points of the Python reference on three test images.
 

@@ -85,7 +85,7 @@ recalibrate on a small local labelled sample before reading its outputs as risks
 5. **Calibration depends on the population.** The official test set is much "sicker" than the validation set: 62% of test images have at least one finding against 43% of validation images, and pneumothorax is 3.4 times as common (10.4% against 3.0%). Calibration still held for most labels, but pneumothorax ended up under-predicted (mean calibrated probability 0.065 against a prevalence of 0.104; ECE 0.041, the worst label). A hospital using a model like this would need to recalibrate on its own patients.
 6. **Referring uncertain images helps, but less after calibration.** Keeping the 50% of images with the lowest mean prediction entropy raises DenseNet121 seed 2 from 0.803 to 0.822 with raw probabilities, but only to 0.807 with calibrated ones. For EfficientNet-B0 the calibrated gain is close to zero. Entropy of calibrated probabilities is a weak signal of which images are hard; disagreement between seeds may be a better one (not yet tested).
 7. **Age and sex make little difference; an apparent age effect was a counting artefact.** The first subgroup table showed patients under 40 (8,290 test images) as lower and unstable: 0.767, 0.796 and 0.741 mean AUROC. Counting positive cases explained it: the under-40 group contains a single hernia case, so its hernia AUROC is decided by where one image ranks (0.14 to 0.69 across the runs), and that one number moved the 14-label mean. Averaging only over labels with at least 10 positives in the group, patients under 40 score 0.804, 0.804 and 0.788, the same as the whole test set. Men and women are within 0.006 for every model. The oldest band (60 to 100) is the lowest, by about 0.01. Counts: [`v2.1/analysis/subgroup_positives.csv`](v2.1/analysis/subgroup_positives.csv); scores: [`v2.1/analysis/subgroups.csv`](v2.1/analysis/subgroups.csv).
-8. **Grad-CAM looks plausible for some labels, not for others.** For cardiomegaly the heatmap sits on the heart and for effusion on the lower lung fields. For pneumothorax it spreads over both lungs instead of the lung edge. Many pneumothorax images in this dataset show a chest drain, and models are known to use the drain as a shortcut; these heatmaps can neither confirm nor rule that out. The six images are the highest-scoring correct case per label, so they show easy cases, not typical ones.
+8. **Class activation maps of the released model: plausible for correct detections, telling for errors.** Nine test images chosen by a fixed rule (found, false alarm, missed for cardiomegaly, effusion and pneumothorax; `v2.1/case_figure.py`, `notebooks/lung_case_figure_cpu.ipynb`). The maps sit on the heart, the lower zone and the upper zone for the correct cases. The cardiomegaly false alarm is another film of the same patient labelled No Finding (a likely label error), and the pneumothorax false alarm follows a line along the chest wall, consistent with the known chest-drain shortcut. Raw scores of 0.996 to 0.999 become 0.79 to 0.95 after calibration.
 
 ![Raw vs calibrated probabilities](v2.1/analysis/calibration.png)
 
@@ -93,7 +93,7 @@ recalibrate on a small local labelled sample before reading its outputs as risks
 
 ![Subgroups](v2.1/analysis/subgroups.png)
 
-![Grad-CAM examples](v2.1/analysis/gradcam_examples.png)
+![Class activation maps: found, false alarm and missed](v2.1/analysis/case_figure/lung_cases.png)
 
 ### A bug I found and fixed
 
