@@ -182,6 +182,24 @@ Age 60--100 & 6,078 & 0.788 / 0.788 / 0.789 & 0.788 / 0.788 / 0.789 \\
 
 Our first subgroup analysis suggested that the model was worse and unstable for patients under 40: mean AUROC over 14 labels was 0.764, 0.767 and 0.796 for the three DenseNet121 seeds and 0.741 for EfficientNet-B0. Counting positives explained it. The 8,290 test images of patients under 40 contain exactly one hernia case, so the hernia AUROC in that group is decided by where one image ranks (from 0.14 to 0.69 across the four runs), and that single number moved the 14-label mean. Restricting the mean to labels with at least 10 positives in the group, patients under 40 score the same as the rest of the test set (Table~\ref{tab:subgroups}). Men and women differ by at most 0.005, and the oldest band is lowest by about 0.01. Figure~\ref{fig:noise} shows how isolated the problem is: across all subgroup--label cells, the AUROC range between the three DenseNet121 seeds is at most 0.033 whenever a cell has 29 or more positives, but 0.42 for the cell with one positive. Subgroup tables should report positive counts per cell and either exclude or pool sparse cells.
 
+\subsection{Where the model looks}
+\label{sec:gradcam}
+Figure~\ref{fig:gradcam} shows Grad-CAM~\cite{selvaraju2017gradcam} maps from DenseNet121 seed 1 for six labels,
+each on the test image with that label that received the highest score. For cardiomegaly the map sits on the heart
+and for effusion on the lower lung fields. For pneumothorax it spreads over both lungs instead of the lung edge. Many
+pneumothorax images in ChestX-ray14 show a chest drain, which models are known to use as a shortcut
+\cite{oakdenrayner2020hidden}; maps of this kind can neither confirm nor rule that out. Because the six images are the
+highest-scoring correct cases, they show easy cases, not typical ones, and the scores printed above them are the raw,
+class-weighted outputs that Section~\ref{sec:calibration} shows to be inflated.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{gradcam_examples.png}
+  \caption{Grad-CAM maps (DenseNet121 seed 1) on the highest-scoring test image with each of six labels; red marks
+  the regions that raised the score most. The value in brackets is the raw, uncalibrated model output.}
+  \label{fig:gradcam}
+\end{figure}
+
 \subsection{Deployment check}
 
 We exported DenseNet121 seed 2 to ONNX with two outputs, raw probabilities and class activation maps (for global average pooling followed by one linear layer these equal Grad-CAM~\cite{selvaraju2017gradcam} up to a constant), and built a static web app that runs it in the browser with ONNX Runtime Web and applies the validation-fitted calibration. A canvas resize differs from the Pillow resize used in training and changed probabilities by up to 4 percentage points; reimplementing Pillow's antialiased bilinear filter in JavaScript (maximum difference of one grey level) brought the browser outputs within 0.2 percentage points of the Python reference on three test images.
