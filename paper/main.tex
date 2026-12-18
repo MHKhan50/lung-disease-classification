@@ -198,7 +198,10 @@ cardiomegaly false alarm is another radiograph of the same patient as the cardio
 \_004), with a heart of similar size but labelled No Finding, which points to a label error rather than a model
 error. The pneumothorax false alarm shows a line along the left chest wall and the map follows it, consistent with
 the chest-drain shortcut described for this dataset \cite{oakdenrayner2020hidden}; one image cannot confirm it. The
-three missed findings have scores of 0.004 to 0.02 and almost no activation, and one of them is an AP portable film.
+three missed findings have scores of 0.004 to 0.02. For the missed cardiomegaly and pneumothorax the map is negative
+everywhere, so nothing is drawn; for the missed effusion only 8\% of the map is positive and that part lies at the
+edge of the film, outside the body, which itself shows that the model found nothing in the chest. The missed
+cardiomegaly is an AP portable film.
 Nine images are an illustration, not a measurement; the counts and intervals in the sections above are the evidence.
 
 \begin{figure}[!htbp]
@@ -207,7 +210,8 @@ Nine images are an illustration, not a measurement; the counts and intervals in 
   \caption{Class activation maps of the released DenseNet121 (seed 2) on nine official test images chosen by the
   rule in the text. Columns: cardiomegaly, effusion, pneumothorax. Rows: highest-scoring image with the label
   (blue title), highest-scoring image without it and lowest-scoring image with it (red titles). Red overlay: top 20\%
-  of the label's map, upsampled bilinearly to $1024 \times 1024$ and scaled per image. Titles: raw score and
+  of the label's map, upsampled bilinearly to $1024 \times 1024$ and scaled per image; maps are clipped at zero, so
+  the two missed images whose maps have no positive values show no overlay. Titles: raw score and
   Platt-calibrated score; box: the image's NIH labels. Selection, scores and arrays are in
   \texttt{v2.1/analysis/case\_figure/}.}
   \label{fig:gradcam}
