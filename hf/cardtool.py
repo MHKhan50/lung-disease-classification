@@ -1,4 +1,5 @@
 """Small helpers shared by the Hugging Face update scripts (copied into each repo so each stays standalone)."""
+from __future__ import annotations
 import re
 import sys
 import tempfile
