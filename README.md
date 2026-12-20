@@ -247,13 +247,6 @@ jupyter notebook
 - Selvaraju, R. R. et al. (2017). *Grad-CAM: Visual explanations from deep networks via gradient-based localization.* ICCV.
 - Oakden-Rayner, L. et al. (2020). *Hidden stratification causes clinically meaningful failures in machine learning for medical imaging.* ACM CHIL.
 
-## Author
-
-**Muzammal Hussain**, Software Engineer, Data Scientist and AI Researcher
-
-- GitHub: [MHKhan50](https://github.com/MHKhan50)
-- Kaggle: [muzammalhussain11](https://www.kaggle.com/muzammalhussain11)
-
 ## Citation
 
 ```bibtex
@@ -272,3 +265,9 @@ Software (code, notebooks, results): [doi:10.5281/zenodo.23065563](https://doi.o
 If you use this code, please cite it (GitHub's *Cite this repository* button uses [`CITATION.cff`](CITATION.cff)):
 
 > Hussain, M. (2026). *Lung Disease Classification from Chest X-rays* (Version v2.1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.23065563
+
+## Authors
+
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
