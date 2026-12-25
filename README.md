@@ -1,6 +1,7 @@
 # Lung Disease Classification from Chest X-rays
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23065563.svg)](https://doi.org/10.5281/zenodo.23065563)
+[![tests](https://github.com/MHKhan50/lung-disease-classification/actions/workflows/tests.yml/badge.svg)](https://github.com/MHKhan50/lung-disease-classification/actions/workflows/tests.yml)
 
 Multi-label classification of 14 thoracic findings on the **NIH ChestX-ray14** dataset, with a focus on whether the model's probabilities can be trusted, not only on how well it ranks images.
 
