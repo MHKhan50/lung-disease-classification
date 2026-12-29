@@ -187,6 +187,15 @@ V2.1 addresses the first and third points: two more seeds, and calibration fitte
 
 Model weights are not stored in this repository.
 
+## Limitations (V2.1)
+
+- Training images come from one hospital, and the external validation covers one more (CheXpert), mostly with report-mined labels; only 202 external images have radiologist labels, with 7 to 8 positives for pneumothorax and pneumonia.
+- NIH labels were mined from report text and are known to be noisy, and the input is 224×224 with flips only, so absolute AUROC is below strong published results.
+- Only DenseNet121 has several seeds.
+- The logit adjustment assumes that training converged to the weighted-loss optimum; it worked here but is not guaranteed for other set-ups.
+- Chest drains were not annotated, so the drain shortcut for pneumothorax cannot be tested.
+- Research artefacts, not medical devices.
+
 ## V1 (MSc project): dataset and experiments
 
 ### Dataset
