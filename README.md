@@ -257,6 +257,10 @@ jupyter notebook
 - Selvaraju, R. R. et al. (2017). *Grad-CAM: Visual explanations from deep networks via gradient-based localization.* ICCV.
 - Oakden-Rayner, L. et al. (2020). *Hidden stratification causes clinically meaningful failures in machine learning for medical imaging.* ACM CHIL.
 
+## Datasets, models and demos
+
+- Model (Hugging Face): <https://huggingface.co/MHkhan50/chestxray14-densenet121-calibrated>
+
 ## Citation
 
 ```bibtex
